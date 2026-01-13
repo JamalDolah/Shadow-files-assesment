@@ -1,0 +1,34 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Test files and verification scripts
+test_*.png
+test_subject.png
+test_background.png
+test_depth.png
+test_output_*/
+verify_project.py
+analyze_output.py
+VERIFICATION_GUIDE.md
+CLEANUP_NOTES.txt
+
+# OS
+.DS_Store
+Thumbs.db
