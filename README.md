@@ -24,6 +24,22 @@ A Python CLI tool that generates realistic drop shadows for image compositing.
    pip install -r requirements.txt
    ```
 
+## Setup: Extract Cutouts
+
+Before compositing, extract subject cutouts from source images:
+
+```bash
+python extract_cutouts.py
+```
+
+This creates 4 clean cutouts in the `cutouts/` directory:
+- `kid.png` - Subject with transparent background
+- `kid_background.png` - Background without subject
+- `car.png` - Alternative subject with transparency
+- `city_background.png` - Alternative background
+
+Use these cutouts for compositing to ensure subjects don't appear in both output images.
+
 ## Usage
 
 ### Basic usage:
@@ -79,23 +95,47 @@ Generates 3 files in the output directory:
 
 ## Examples
 
-Test with the included sample images:
+Test with extracted cutouts to create realistic subject swaps:
+
+**Kid in cityscape with directional shadow:**
 ```bash
 python shadow-gen.py \
-  --foreground Shadow-Files/foreground.png \
-  --background Shadow-Files/background.png \
-  --output ./output
+  --foreground cutouts/kid.png \
+  --background cutouts/city_background.png \
+  --angle 45 \
+  --elevation 60 \
+  --output output_kid_in_city
+```
+
+**Car in studio with side lighting:**
+```bash
+python shadow-gen.py \
+  --foreground cutouts/car.png \
+  --background cutouts/kid_background.png \
+  --angle 270 \
+  --elevation 30 \
+  --output output_car_in_studio
+```
+
+**Experiment with different light directions:**
+```bash
+# Light from left (long shadow to right)
+python shadow-gen.py --foreground cutouts/kid.png --background cutouts/city_background.png --angle 0 --elevation 45 --output output_kid_rightlight
+
+# Low angle light (very long shadow)
+python shadow-gen.py --foreground cutouts/car.png --background cutouts/kid_background.png --angle 135 --elevation 20 --output output_car_longshade
 ```
 
 ## How it works
 
-1. **Mask Extraction** - Extracts the subject silhouette from transparency
-2. **Shadow Projection** - Projects the shadow based on light angle and elevation
-3. **Distance Transform** - Calculates distance from every pixel to the subject
-4. **Contact Shadow** - Creates a sharp, dark shadow near contact points
-5. **Soft Falloff** - Applies blur and opacity falloff based on distance
-6. **Depth Warping (optional)** - Warps shadow based on depth map for surface details
-7. **Compositing** - Blends shadow onto background and places subject on top
+1. **Cutout Extraction** - `extract_cutouts.py` uses rembg to separate subjects from backgrounds
+2. **Mask Extraction** - Extracts the subject silhouette from transparency
+3. **Shadow Projection** - Projects the shadow based on light angle and elevation
+4. **Distance Transform** - Calculates distance from every pixel to the subject
+5. **Contact Shadow** - Creates a sharp, dark shadow near contact points
+6. **Soft Falloff** - Applies blur and opacity falloff based on distance
+7. **Depth Warping (optional)** - Warps shadow based on depth map for surface details
+8. **Compositing** - Blends shadow onto background and places subject on top
 
 ## Requirements
 
